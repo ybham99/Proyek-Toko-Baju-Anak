@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { productApi } from "./services/api";
-import { Product, ProductInput } from "./types/product";
+import type { Product, ProductInput } from "./types/product";
 
 interface CartItem {
   product: Product;
