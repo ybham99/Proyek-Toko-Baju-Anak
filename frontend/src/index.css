@@ -43,7 +43,6 @@
   animation: tagSway 3.6s ease-in-out 0.4s infinite;
 }
 
-/* Custom Pill Slider (Depan <-> Belakang) */
 .closet-slider {
   -webkit-appearance: none;
   appearance: none;
