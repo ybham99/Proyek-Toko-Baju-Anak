@@ -1,1 +1,83 @@
 @import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #f7f6f2;
+    color: #1c1917;
+    font-family: "Plus Jakarta Sans", "Nunito", system-ui, -apple-system, sans-serif;
+  }
+}
+
+.rack-item-transition {
+  transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+@keyframes tagSway {
+  0%, 100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+.animate-tag-sway {
+  transform-origin: top center;
+  animation: tagSway 3.2s ease-in-out infinite;
+}
+
+.animate-tag-sway-delayed {
+  transform-origin: top center;
+  animation: tagSway 3.6s ease-in-out 0.4s infinite;
+}
+
+/* Custom Pill Slider (Depan <-> Belakang) */
+.closet-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 10px;
+  border-radius: 9999px;
+  background: #e7e5e4;
+  outline: none;
+  cursor: pointer;
+}
+
+.closet-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 34px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #1c1917;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: grab;
+  transition: transform 0.15s ease;
+}
+
+.closet-slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.08);
+}
+
+.closet-slider::-moz-range-thumb {
+  width: 34px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #1c1917;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: grab;
+}
