@@ -33,7 +33,7 @@ app.get("/api/health", async (_req: Request, res: Response) => {
   }
 });
 
-// 2. Get All Products (dengan filter opsional ?size=...&category=...)
+// 2. Get All Products 
 app.get("/api/products", async (req: Request, res: Response) => {
   try {
     const { size, category } = req.query;
@@ -58,7 +58,7 @@ app.get("/api/products", async (req: Request, res: Response) => {
   }
 });
 
-// 3. Get Product by ID
+// 3. Get Product 
 app.get("/api/products/:id", async (req: Request, res: Response) => {
   try {
     const id = parseInt(req.params.id, 10);
@@ -97,7 +97,7 @@ app.post("/api/products", async (req: Request, res: Response) => {
   }
 });
 
-// 5. Update Product (mendukung update penuh maupun parsial seperti pengurangan stok)
+// 5. Update Product 
 app.put("/api/products/:id", async (req: Request, res: Response) => {
   try {
     const id = parseInt(req.params.id, 10);

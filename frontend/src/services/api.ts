@@ -1,4 +1,4 @@
-import { HealthResponse, Product, ProductInput } from "../types/product";
+import type { HealthResponse, Product, ProductInput } from "../types/product";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 

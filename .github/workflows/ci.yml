@@ -1,0 +1,25 @@
+name: CI - richval-Docker-compose
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ambil kodingan
+        uses: actions/checkout@v4
+      - name: nyalain semuanya pake docker compose
+        run: docker compose up -d --build
+        env:
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_HOST: ${{ secrets.DB_HOST }}
+      - name: tunggu DB siap
+        run: sleep 10
+      - name: test API
+        run: curl -f http://localhost:8000/health
+      - name: matikan docker compose
+        run: docker compose down -v
