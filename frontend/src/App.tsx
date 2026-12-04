@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { productApi } from "./services/api";
 import type { Product, ProductInput } from "./types/product";
 
@@ -28,7 +28,6 @@ const INITIAL_FORM: ProductInput = {
   image_url: "",
 };
 
-// Varian warna & label gantung (hanging tags) untuk setiap baju anak
 const GARMENT_VARIANTS: ColorVariant[][] = [
   [
     { name: "Dino Mint", bodyBg: "bg-emerald-500", sleeveBg: "bg-emerald-600", trimBg: "bg-amber-300", tagBg: "bg-stone-900", textColor: "text-white" },
@@ -162,20 +161,18 @@ function KidsGarmentItem({
         isDimmed ? "blur-md opacity-30 scale-90 pointer-events-none" : "opacity-100"
       }`}
     >
-      {/* Kait & Gantungan Kayu */}
       <div className="relative flex flex-col items-center -mb-1.5 z-20">
         <div className="w-2.5 h-3.5 border-2 border-stone-400 rounded-t-full border-b-0" />
         <div
           className={`h-2.5 bg-amber-700/85 rounded-full shadow-xs rack-item-transition ${
-            isExpanded ? (isInspected ? "w-32 sm:w-36" : "w-28 sm:w-32") : "w-5 sm:w-6"
+            isExpanded ? (isInspected ? "w-28 sm:w-36" : "w-24 sm:w-32") : "w-5 sm:w-6"
           }`}
         />
 
-        {/* HANGING TAGS (Muncul di samping gantungan saat baju diklik) */}
         {isInspected && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute left-full top-2 ml-2 sm:ml-3 flex items-start gap-1.5 z-30"
+            className="absolute left-[92%] sm:left-full top-2 ml-1.5 sm:ml-3 flex items-start gap-1 sm:gap-1.5 z-30"
           >
             {variants.map((variant, vIdx) => {
               const isSelectedTag = vIdx === selectedVariantIdx;
@@ -189,21 +186,19 @@ function KidsGarmentItem({
                     vIdx % 2 === 0 ? "animate-tag-sway" : "animate-tag-sway-delayed"
                   }`}
                 >
-                  {/* Tali Label */}
-                  <div className="w-0.5 h-3.5 bg-stone-400" />
-                  {/* Kertas Label Gantung */}
+                  <div className="w-0.5 h-3 sm:h-3.5 bg-stone-400" />
                   <div
-                    className={`w-7 sm:w-8 h-12 sm:h-14 rounded-md ${variant.tagBg} shadow-md border ${
+                    className={`w-6 sm:w-8 h-11 sm:h-14 rounded-md ${variant.tagBg} shadow-md border ${
                       isSelectedTag
                         ? "border-white ring-2 ring-stone-900 scale-110"
                         : "border-white/50 opacity-85 hover:opacity-100"
-                    } flex flex-col items-center justify-between py-1.5 px-1 transition-all`}
+                    } flex flex-col items-center justify-between py-1 sm:py-1.5 px-0.5 sm:px-1 transition-all`}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-[#f7f6f2]" />
-                    <span className="text-[7px] font-black tracking-tighter text-white uppercase leading-none text-center">
+                    <span className="text-[6px] sm:text-[7px] font-black tracking-tighter text-white uppercase leading-none text-center">
                       {variant.name.split(" ")[0]}
                     </span>
-                    <span className="w-3 h-0.5 bg-white/40 rounded-full" />
+                    <span className="w-2.5 sm:w-3 h-0.5 bg-white/40 rounded-full" />
                   </div>
                 </button>
               );
@@ -212,7 +207,6 @@ function KidsGarmentItem({
         )}
       </div>
 
-      {/* Container Baju dengan Perspektif 3D */}
       <div className="perspective-1000">
         {hasRealImage ? (
           <div
@@ -224,12 +218,11 @@ function KidsGarmentItem({
             className={`relative preserve-3d rack-item-transition ${
               isExpanded
                 ? isInspected
-                  ? "w-48 h-56 sm:w-56 sm:h-64"
-                  : "w-44 h-52 sm:w-52 sm:h-60"
-                : "w-10 h-52 sm:w-12 sm:h-60"
+                  ? "w-40 h-48 sm:w-56 sm:h-64"
+                  : "w-36 h-44 sm:w-52 sm:h-60"
+                : "w-9 h-44 sm:w-12 sm:h-60"
             }`}
           >
-            {/* Sisi Depan Foto */}
             <div className="absolute inset-0 backface-hidden flex items-center justify-center">
               <img
                 src={product.image_url}
@@ -241,7 +234,6 @@ function KidsGarmentItem({
               />
             </div>
 
-            {/* Sisi Belakang Foto (Saat Slider Digeser > 90 derajat) */}
             <div
               style={{ transform: "rotateY(180deg)" }}
               className="absolute inset-0 backface-hidden flex flex-col items-center justify-center"
@@ -251,13 +243,12 @@ function KidsGarmentItem({
                 alt={`${product.name} tampak belakang`}
                 className="w-full h-full object-contain mix-blend-multiply scale-x-[-1] brightness-95 drop-shadow-md"
               />
-              <span className="absolute bottom-3 px-2.5 py-0.5 rounded-full bg-stone-900/80 text-white text-[10px] font-bold">
-                Tampak Belakang • Size {product.size}
+              <span className="absolute bottom-2 px-2 py-0.5 rounded-full bg-stone-900/80 text-white text-[9px] sm:text-[10px] font-bold">
+                Belakang • Size {product.size}
               </span>
             </div>
           </div>
         ) : (
-          /* Baju Anak 2-Sisi (Tampak Depan & Tampak Belakang) */
           <div
             style={
               isInspected
@@ -267,85 +258,77 @@ function KidsGarmentItem({
             className={`relative preserve-3d rack-item-transition ${
               isExpanded
                 ? isInspected
-                  ? "w-48 h-56 sm:w-56 sm:h-64"
-                  : "w-44 h-52 sm:w-52 sm:h-60"
-                : "w-10 h-52 sm:w-12 sm:h-60"
+                  ? "w-40 h-48 sm:w-56 sm:h-64"
+                  : "w-36 h-44 sm:w-52 sm:h-60"
+                : "w-9 h-44 sm:w-12 sm:h-60"
             }`}
           >
-            {/* SISI DEPAN BAJU */}
             <div
               className={`absolute inset-0 backface-hidden flex flex-col items-center justify-center rounded-t-3xl rounded-b-2xl shadow-md border-2 border-white/80 ${activeVariant.bodyBg} transition-colors duration-300`}
             >
-              {/* Kerah Depan */}
-              <div className="absolute top-0 w-11 h-4 bg-[#f7f6f2] rounded-b-full border-b border-stone-200" />
-              <div
-                className={`absolute top-0 w-13 h-5 rounded-b-full border-b-2 border-white/60 -z-0`}
-              />
+              <div className="absolute top-0 w-9 sm:w-11 h-3.5 sm:h-4 bg-[#f7f6f2] rounded-b-full border-b border-stone-200" />
+              <div className="absolute top-0 w-11 sm:w-13 h-4.5 sm:h-5 rounded-b-full border-b-2 border-white/60 -z-0" />
 
-              {/* Lengan Kiri & Kanan saat baju terbuka */}
               {isExpanded && (
                 <>
                   <div
-                    className={`absolute -left-5 top-4 w-7 h-24 ${activeVariant.sleeveBg} rounded-l-2xl -rotate-12 -z-10 border-l-2 border-white/60 transition-colors duration-300`}
+                    className={`absolute -left-4 sm:-left-5 top-3.5 sm:top-4 w-5.5 sm:w-7 h-20 sm:h-24 ${activeVariant.sleeveBg} rounded-l-2xl -rotate-12 -z-10 border-l-2 border-white/60 transition-colors duration-300`}
                   />
                   <div
-                    className={`absolute -right-5 top-4 w-7 h-24 ${activeVariant.sleeveBg} rounded-r-2xl rotate-12 -z-10 border-r-2 border-white/60 transition-colors duration-300`}
+                    className={`absolute -right-4 sm:-right-5 top-3.5 sm:top-4 w-5.5 sm:w-7 h-20 sm:h-24 ${activeVariant.sleeveBg} rounded-r-2xl rotate-12 -z-10 border-r-2 border-white/60 transition-colors duration-300`}
                   />
                 </>
               )}
 
               {isExpanded ? (
-                <div className="text-center px-4 space-y-2 mt-2">
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/90 text-[9px] font-black tracking-widest uppercase text-stone-800 shadow-2xs">
+                <div className="text-center px-3 sm:px-4 space-y-1.5 sm:space-y-2 mt-2">
+                  <span className="inline-block px-2 py-0.5 rounded-full bg-white/90 text-[8px] sm:text-[9px] font-black tracking-widest uppercase text-stone-800 shadow-2xs">
                     {product.category}
                   </span>
                   <p
-                    className={`font-black text-base sm:text-lg tracking-tight leading-tight uppercase ${activeVariant.textColor}`}
+                    className={`font-black text-sm sm:text-lg tracking-tight leading-tight uppercase ${activeVariant.textColor}`}
                   >
                     KIDDOWEAR
                     <br />
-                    <span className="text-xs opacity-90">{activeVariant.name}</span>
+                    <span className="text-[10px] sm:text-xs opacity-90">
+                      {activeVariant.name}
+                    </span>
                   </p>
                   <div
-                    className={`mx-auto w-12 h-1.5 rounded-full ${activeVariant.trimBg}`}
+                    className={`mx-auto w-10 sm:w-12 h-1.5 rounded-full ${activeVariant.trimBg}`}
                   />
                 </div>
               ) : (
-                /* Tampilan Lipatan Samping saat tidak aktif */
                 <div className="h-full w-full flex flex-col justify-center items-center opacity-50">
                   <div className="w-0.5 h-4/5 bg-black/15 rounded-full" />
                 </div>
               )}
             </div>
 
-            {/* SISI BELAKANG BAJU (Muncul saat slider diputar) */}
             <div
               style={{ transform: "rotateY(180deg)" }}
               className={`absolute inset-0 backface-hidden flex flex-col items-center justify-center rounded-t-3xl rounded-b-2xl shadow-md border-2 border-white/80 ${activeVariant.bodyBg} transition-colors duration-300`}
             >
-              {/* Kerah Belakang (Lebih tinggi dari kerah depan) */}
-              <div className="absolute top-0 w-11 h-2 bg-[#f7f6f2] rounded-b-full" />
+              <div className="absolute top-0 w-9 sm:w-11 h-2 bg-[#f7f6f2] rounded-b-full" />
 
-              {/* Lengan Belakang */}
               <div
-                className={`absolute -left-5 top-4 w-7 h-24 ${activeVariant.sleeveBg} rounded-l-2xl -rotate-12 -z-10 border-l-2 border-white/60`}
+                className={`absolute -left-4 sm:-left-5 top-3.5 sm:top-4 w-5.5 sm:w-7 h-20 sm:h-24 ${activeVariant.sleeveBg} rounded-l-2xl -rotate-12 -z-10 border-l-2 border-white/60`}
               />
               <div
-                className={`absolute -right-5 top-4 w-7 h-24 ${activeVariant.sleeveBg} rounded-r-2xl rotate-12 -z-10 border-r-2 border-white/60`}
+                className={`absolute -right-4 sm:-right-5 top-3.5 sm:top-4 w-5.5 sm:w-7 h-20 sm:h-24 ${activeVariant.sleeveBg} rounded-r-2xl rotate-12 -z-10 border-r-2 border-white/60`}
               />
 
-              {/* Detail Punggung Baju Anak */}
               <div className="text-center space-y-1 mt-1">
-                <span className="inline-block px-2 py-0.5 rounded bg-black/15 text-[9px] font-extrabold tracking-widest uppercase text-white">
+                <span className="inline-block px-2 py-0.5 rounded bg-black/15 text-[8px] sm:text-[9px] font-extrabold tracking-widest uppercase text-white">
                   SIZE {product.size}
                 </span>
                 <p
-                  className={`font-black text-4xl sm:text-5xl tracking-tighter ${activeVariant.textColor}`}
+                  className={`font-black text-3xl sm:text-5xl tracking-tighter ${activeVariant.textColor}`}
                 >
                   {jerseyNumber}
                 </p>
                 <p
-                  className={`text-[10px] font-bold uppercase tracking-widest opacity-85 ${activeVariant.textColor}`}
+                  className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-widest opacity-85 ${activeVariant.textColor}`}
                 >
                   Kiddo Original
                 </p>
@@ -365,28 +348,25 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [isPreviewMode, setIsPreviewMode] = useState<boolean>(false);
 
-  // State Rak Gantungan & Mode Inspeksi (Klik Baju)
   const [selectedRackIndex, setSelectedRackIndex] = useState<number>(0);
   const [inspectedProductId, setInspectedProductId] = useState<number | null>(null);
   const [flipAngle, setFlipAngle] = useState<number>(0);
   const [selectedVariants, setSelectedVariants] = useState<Record<number, number>>({});
   const [selectedOrderSize, setSelectedOrderSize] = useState<string>("M");
 
-  // Filter State
+  const rackItemRefs = useRef<(HTMLDivElement | null)[]>([]);
+
   const [filterSize, setFilterSize] = useState<string>("");
   const [filterCategory, setFilterCategory] = useState<string>("");
 
-  // Cart & Checkout State
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   const [checkingOut, setCheckingOut] = useState<boolean>(false);
 
-  // Admin Form State
   const [formData, setFormData] = useState<ProductInput>(INITIAL_FORM);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState<boolean>(false);
 
-  // Footer Health Status
   const [isServerOnline, setIsServerOnline] = useState<boolean>(false);
 
   const formatRupiah = (amount: number) =>
@@ -419,7 +399,7 @@ export default function App() {
       setSelectedRackIndex(0);
       setInspectedProductId(null);
       setError(
-        "Server Backend belum aktif — menampilkan koleksi pratinjau lokal. Jalankan Docker/API untuk sinkronisasi PostgreSQL."
+        "Mode Pratinjau UI — Server Backend belum aktif. Jalankan Docker/API untuk sinkronisasi PostgreSQL."
       );
     } finally {
       setLoading(false);
@@ -445,7 +425,17 @@ export default function App() {
     return () => clearInterval(interval);
   }, []);
 
-  // --- Handler Klik Baju di Rak (Masuk Mode Inspeksi) ---
+  useEffect(() => {
+    const activeEl = rackItemRefs.current[selectedRackIndex];
+    if (activeEl) {
+      activeEl.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+    }
+  }, [selectedRackIndex, inspectedProductId]);
+
   const handleInspectGarment = (product: Product, index: number) => {
     setSelectedRackIndex(index);
     setInspectedProductId(product.id);
@@ -458,7 +448,6 @@ export default function App() {
     setFlipAngle(0);
   };
 
-  // --- Cart Handlers ---
   const addToCart = (product: Product, overrideSize?: string) => {
     if (product.stock <= 0) return;
     const itemToAdd: Product = overrideSize
@@ -471,7 +460,7 @@ export default function App() {
         if (existing.quantity >= itemToAdd.stock) return prev;
         return prev.map((item) =>
           item.product.id === itemToAdd.id
-            ? { ...item, size: itemToAdd.size, quantity: item.quantity + 1 }
+            ? { ...item, product: itemToAdd, quantity: item.quantity + 1 }
             : item
         );
       }
@@ -507,7 +496,6 @@ export default function App() {
     }
   };
 
-  // --- Admin CRUD Handlers ---
   const handleAdminSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isPreviewMode) {
@@ -574,64 +562,74 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f7f6f2] text-stone-900">
-      {/* Minimalist Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#f7f6f2]/90 backdrop-blur-md border-b border-stone-200/70">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-30 bg-[#f7f6f2]/95 backdrop-blur-md border-b border-stone-200/70">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={handleCloseInspection}
-            className="flex items-center gap-2 text-left cursor-pointer"
+            className="flex items-center text-left cursor-pointer shrink-0"
           >
-            <span className="font-black text-lg tracking-wider uppercase text-stone-900">
+            <span className="font-black text-sm sm:text-lg tracking-wider uppercase text-stone-900">
               KIDDOWEAR
             </span>
           </button>
 
-          {/* Navigasi Tab */}
-          <nav className="flex items-center bg-white p-1 rounded-full border border-stone-200 shadow-2xs">
+          <nav className="flex items-center bg-white p-0.5 sm:p-1 rounded-full border border-stone-200 shadow-2xs">
             <button
               onClick={() => setActiveTab("catalog")}
-              className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+              className={`px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "catalog"
                   ? "bg-stone-900 text-white"
                   : "text-stone-600 hover:text-stone-900"
               }`}
             >
-              Katalog & Rak
+              Katalog
             </button>
             <button
               onClick={() => setActiveTab("admin")}
-              className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+              className={`px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === "admin"
                   ? "bg-stone-900 text-white"
                   : "text-stone-600 hover:text-stone-900"
               }`}
             >
-              Admin Produk
+              Admin
             </button>
           </nav>
 
-          {/* Keranjang */}
           <button
             onClick={() => setIsCartOpen(true)}
-            className="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white border border-stone-200 text-stone-900 hover:bg-stone-100 transition-colors flex items-center gap-2 cursor-pointer"
+            aria-label="Buka keranjang belanja"
+            className="px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white border border-stone-200 text-stone-900 hover:bg-stone-100 transition-colors flex items-center gap-1.5 sm:gap-2 cursor-pointer shrink-0"
           >
-            <span>Keranjang</span>
-            <span className="px-2 py-0.5 rounded-full bg-stone-900 text-white text-xs">
+            <svg
+              className="w-4 h-4 text-stone-700 sm:hidden"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+              />
+            </svg>
+            <span className="hidden sm:inline">Keranjang</span>
+            <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-stone-900 text-white text-[11px] sm:text-xs">
               {totalCartItems}
             </span>
           </button>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-8">
         {error && (
-          <div className="mb-6 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm flex justify-between items-center">
+          <div className="mb-4 sm:mb-6 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] sm:text-sm flex justify-between items-center gap-3">
             <span>{error}</span>
             <button
               onClick={() => setError(null)}
-              className="font-bold ml-4 hover:underline shrink-0"
+              className="font-bold hover:underline shrink-0"
             >
               Tutup
             </button>
@@ -639,18 +637,16 @@ export default function App() {
         )}
 
         {activeTab === "catalog" ? (
-          <div className="space-y-12">
-            {/* INTERACTIVE CLOTHES CLOSET RACK (Sesuai Video Referensi) */}
+          <div className="space-y-8 sm:space-y-12">
             {!loading && rackItems.length > 0 && activeRackProduct && (
               <section
                 onClick={() => {
                   if (isInspectionActive) handleCloseInspection();
                 }}
-                className="relative bg-white rounded-3xl border border-stone-200/80 px-4 py-8 sm:px-10 sm:py-12 shadow-xs overflow-hidden"
+                className="relative bg-white rounded-3xl border border-stone-200/80 px-2 py-6 sm:px-10 sm:py-12 shadow-xs overflow-hidden"
               >
-                {/* Header Brand di Tengah Atas Rak */}
-                <div className="flex items-center justify-center relative mb-8">
-                  <span className="font-black text-base sm:text-lg tracking-[0.25em] uppercase text-stone-900">
+                <div className="flex items-center justify-center relative mb-6 sm:mb-8 px-2">
+                  <span className="font-black text-sm sm:text-lg tracking-[0.22em] uppercase text-stone-900">
                     KIDDOWEAR
                   </span>
 
@@ -661,22 +657,21 @@ export default function App() {
                         e.stopPropagation();
                         handleCloseInspection();
                       }}
-                      className="absolute right-0 px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition-colors cursor-pointer"
+                      className="absolute right-1 sm:right-0 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] sm:text-xs font-bold transition-colors cursor-pointer"
                     >
-                      ✕ Tutup Detail
+                      ✕ Tutup
                     </button>
                   )}
                 </div>
 
-                {/* Tiang Rel Gantungan Horizontal */}
-                <div className="relative pt-2 pb-4">
+                <div className="relative pt-2 pb-2 sm:pb-4">
                   <div
-                    className={`absolute top-2 left-2 right-2 h-1 bg-stone-300 rounded-full transition-opacity duration-300 ${
+                    className={`absolute top-2 left-3 right-3 h-1 bg-stone-300 rounded-full transition-opacity duration-300 ${
                       isInspectionActive ? "opacity-30" : "opacity-100"
                     }`}
                   />
 
-                  <div className="flex items-start justify-center gap-1.5 sm:gap-3 overflow-x-auto pb-4 px-4">
+                  <div className="flex items-start justify-start md:justify-center gap-1.5 sm:gap-3 overflow-x-auto no-scrollbar pb-4 px-8 sm:px-12">
                     {rackItems.map((item, idx) => {
                       const isExpanded = idx === selectedRackIndex;
                       const isThisInspected = inspectedProductId === item.id;
@@ -685,6 +680,9 @@ export default function App() {
                       return (
                         <div
                           key={item.id}
+                          ref={(el) => {
+                            rackItemRefs.current[idx] = el;
+                          }}
                           onMouseEnter={() => {
                             if (!isInspectionActive) {
                               setSelectedRackIndex(idx);
@@ -704,7 +702,7 @@ export default function App() {
                           className={`shrink-0 focus:outline-none cursor-pointer rack-item-transition ${
                             isExpanded
                               ? isThisInspected
-                                ? "mx-6 sm:mx-12 scale-105 z-20"
+                                ? "mx-10 sm:mx-14 scale-105 z-20"
                                 : "mx-3 sm:mx-5"
                               : ""
                           }`}
@@ -730,11 +728,9 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Panel Kontrol Bawah: Berubah otomatis saat Baju Diklik */}
                 {!isInspectionActive ? (
-                  /* Tampilan Awal Sebelum Baju Diklik */
-                  <div className="mt-4 flex flex-col items-center text-center space-y-3">
-                    <p className="text-xs font-bold uppercase tracking-widest text-stone-400">
+                  <div className="mt-2 sm:mt-4 px-3 flex flex-col items-center text-center space-y-2.5 sm:space-y-3">
+                    <p className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-stone-400">
                       {activeRackProduct.name} • {formatRupiah(activeRackProduct.price)}
                     </p>
                     <button
@@ -743,30 +739,27 @@ export default function App() {
                         e.stopPropagation();
                         handleInspectGarment(activeRackProduct, selectedRackIndex);
                       }}
-                      className="px-6 py-2.5 rounded-full border border-stone-300 bg-white hover:bg-stone-900 hover:text-white hover:border-stone-900 text-stone-800 text-[11px] font-extrabold tracking-[0.15em] uppercase transition-all shadow-2xs cursor-pointer"
+                      className="px-5 sm:px-6 py-2.5 rounded-full border border-stone-300 bg-white hover:bg-stone-900 hover:text-white hover:border-stone-900 text-stone-800 text-[11px] font-extrabold tracking-[0.15em] uppercase transition-all shadow-2xs cursor-pointer"
                     >
                       Lihat Ketersediaan
                     </button>
                   </div>
                 ) : (
-                  /* Tampilan Inspeksi Detail Saat Baju Diklik (Persis Video Referensi) */
                   <div
                     onClick={(e) => e.stopPropagation()}
-                    className="mt-2 pt-4 flex flex-col items-center text-center space-y-4 max-w-md mx-auto"
+                    className="mt-1 sm:mt-2 pt-3 sm:pt-4 px-4 flex flex-col items-center text-center space-y-3.5 sm:space-y-4 max-w-md mx-auto"
                   >
-                    {/* Judul Produk Huruf Kapital */}
                     <div>
-                      <h2 className="text-base sm:text-lg font-black uppercase tracking-[0.12em] text-stone-900">
+                      <h2 className="text-sm sm:text-lg font-black uppercase tracking-[0.12em] text-stone-900">
                         {activeRackProduct.name}
                       </h2>
-                      <p className="text-sm font-bold text-stone-600 mt-0.5">
+                      <p className="text-xs sm:text-sm font-bold text-stone-600 mt-0.5">
                         {formatRupiah(activeRackProduct.price)} • Stok:{" "}
                         {activeRackProduct.stock}
                       </p>
                     </div>
 
-                    {/* SLIDER PUTAR DEPAN <-> BELAKANG (Persis Video Referensi) */}
-                    <div className="w-full max-w-xs space-y-1.5">
+                    <div className="w-full max-w-[260px] sm:max-w-xs space-y-1.5">
                       <input
                         type="range"
                         min={0}
@@ -780,17 +773,17 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setFlipAngle(0)}
-                          className={`cursor-pointer ${
+                          className={`cursor-pointer py-1 ${
                             flipAngle < 90 ? "text-stone-900" : ""
                           }`}
                         >
                           Depan
                         </button>
-                        <span>Geser Untuk Memutar</span>
+                        <span className="py-1">Geser Putar</span>
                         <button
                           type="button"
                           onClick={() => setFlipAngle(180)}
-                          className={`cursor-pointer ${
+                          className={`cursor-pointer py-1 ${
                             flipAngle >= 90 ? "text-stone-900" : ""
                           }`}
                         >
@@ -799,9 +792,8 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Pilih Ukuran & Tombol Masukkan Keranjang */}
-                    <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                      <div className="flex items-center gap-1 bg-stone-100 p-1 rounded-full">
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 w-full pt-1">
+                      <div className="flex items-center gap-1.5 bg-stone-100 p-1 rounded-full">
                         {SIZES.map((sz) => (
                           <button
                             key={sz}
@@ -824,7 +816,7 @@ export default function App() {
                         onClick={() =>
                           addToCart(activeRackProduct, selectedOrderSize)
                         }
-                        className="px-6 py-2.5 rounded-full bg-stone-900 text-white hover:bg-stone-800 disabled:bg-stone-300 text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer"
+                        className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-stone-900 text-white hover:bg-stone-800 disabled:bg-stone-300 text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer"
                       >
                         {activeRackProduct.stock === 0
                           ? "Stok Habis"
@@ -836,25 +828,24 @@ export default function App() {
               </section>
             )}
 
-            {/* FILTER BAR & KATALOG GRID */}
-            <section className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-stone-200/80">
+            <section className="space-y-4 sm:space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200/80">
                 <div>
-                  <h3 className="font-extrabold text-stone-900">
+                  <h3 className="font-extrabold text-sm sm:text-base text-stone-900">
                     Semua Koleksi Baju Anak
                   </h3>
-                  <p className="text-xs text-stone-500">
-                    Filter katalog berdasarkan kategori atau ukuran si kecil
+                  <p className="text-[11px] sm:text-xs text-stone-500">
+                    Filter berdasarkan kategori atau ukuran si kecil
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-3">
+                <div className="grid grid-cols-2 sm:flex gap-2 sm:gap-3">
                   <select
                     value={filterCategory}
                     onChange={(e) => setFilterCategory(e.target.value)}
-                    className="border border-stone-200 rounded-full px-4 py-2 text-xs sm:text-sm font-medium bg-[#f7f6f2] focus:outline-none"
+                    className="w-full border border-stone-200 rounded-full px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium bg-[#f7f6f2] focus:outline-none"
                   >
-                    <option value="">Semua Kategori</option>
+                    <option value="">Kategori</option>
                     {CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
                         {cat}
@@ -865,12 +856,12 @@ export default function App() {
                   <select
                     value={filterSize}
                     onChange={(e) => setFilterSize(e.target.value)}
-                    className="border border-stone-200 rounded-full px-4 py-2 text-xs sm:text-sm font-medium bg-[#f7f6f2] focus:outline-none"
+                    className="w-full border border-stone-200 rounded-full px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium bg-[#f7f6f2] focus:outline-none"
                   >
-                    <option value="">Semua Ukuran</option>
+                    <option value="">Ukuran</option>
                     {SIZES.map((sz) => (
                       <option key={sz} value={sz}>
-                        Ukuran {sz}
+                        Size {sz}
                       </option>
                     ))}
                   </select>
@@ -886,7 +877,7 @@ export default function App() {
                   Tidak ada baju anak yang sesuai dengan filter.
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
                   {products.map((item, idx) => {
                     const variants =
                       GARMENT_VARIANTS[idx % GARMENT_VARIANTS.length];
@@ -899,10 +890,10 @@ export default function App() {
                     return (
                       <div
                         key={item.id}
-                        className="group bg-white rounded-3xl border border-stone-200/80 overflow-hidden flex flex-col hover:shadow-md transition-shadow"
+                        className="group bg-white rounded-2xl sm:rounded-3xl border border-stone-200/80 overflow-hidden flex flex-col hover:shadow-md transition-shadow"
                       >
                         {hasRealImg ? (
-                          <div className="w-full h-52 bg-[#f7f6f2] p-4 flex items-center justify-center overflow-hidden">
+                          <div className="w-full h-36 sm:h-52 bg-[#f7f6f2] p-3 sm:p-4 flex items-center justify-center overflow-hidden">
                             <img
                               src={item.image_url}
                               alt={item.name}
@@ -914,12 +905,12 @@ export default function App() {
                             />
                           </div>
                         ) : (
-                          <div className="w-full h-52 bg-[#f7f6f2] flex flex-col items-center justify-center p-4">
+                          <div className="w-full h-36 sm:h-52 bg-[#f7f6f2] flex flex-col items-center justify-center p-3 sm:p-4">
                             <div
-                              className={`w-24 h-28 rounded-t-2xl rounded-b-xl ${activeVar.bodyBg} flex items-center justify-center shadow-xs border-2 border-white group-hover:scale-105 transition-transform`}
+                              className={`w-16 h-20 sm:w-24 sm:h-28 rounded-t-2xl rounded-b-xl ${activeVar.bodyBg} flex items-center justify-center shadow-xs border-2 border-white group-hover:scale-105 transition-transform`}
                             >
                               <span
-                                className={`font-black text-[10px] uppercase tracking-wider ${activeVar.textColor}`}
+                                className={`font-black text-[9px] sm:text-[10px] uppercase tracking-wider ${activeVar.textColor}`}
                               >
                                 {activeVar.name.split(" ")[0]}
                               </span>
@@ -927,36 +918,36 @@ export default function App() {
                           </div>
                         )}
 
-                        <div className="p-5 flex-1 flex flex-col justify-between">
+                        <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between">
                           <div>
-                            <div className="flex items-center justify-between text-xs mb-2">
-                              <span className="px-2.5 py-0.5 rounded-full bg-stone-100 font-semibold text-stone-600">
+                            <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-xs mb-1.5 sm:mb-2">
+                              <span className="px-2 py-0.5 rounded-full bg-stone-100 font-semibold text-stone-600 truncate max-w-[90px] sm:max-w-none">
                                 {item.category}
                               </span>
-                              <span className="px-2.5 py-0.5 rounded-full bg-amber-100 font-bold text-amber-900">
-                                Size {item.size}
+                              <span className="px-2 py-0.5 rounded-full bg-amber-100 font-bold text-amber-900">
+                                {item.size}
                               </span>
                             </div>
-                            <h4 className="font-bold text-stone-900 mb-3 leading-snug">
+                            <h4 className="font-bold text-xs sm:text-base text-stone-900 mb-2 sm:mb-3 leading-snug line-clamp-2">
                               {item.name}
                             </h4>
                           </div>
 
                           <div>
-                            <div className="flex items-center justify-between mb-3">
-                              <span className="font-extrabold text-stone-900">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 mb-2.5 sm:mb-3">
+                              <span className="font-extrabold text-xs sm:text-base text-stone-900">
                                 {formatRupiah(item.price)}
                               </span>
-                              <span className="text-xs text-stone-500">
+                              <span className="text-[10px] sm:text-xs text-stone-500">
                                 Stok: {item.stock}
                               </span>
                             </div>
                             <button
                               disabled={item.stock === 0}
                               onClick={() => addToCart(item)}
-                              className="w-full py-2.5 rounded-full text-xs font-bold bg-stone-900 text-white hover:bg-stone-700 disabled:bg-stone-300 transition-colors cursor-pointer"
+                              className="w-full py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-bold bg-stone-900 text-white hover:bg-stone-700 disabled:bg-stone-300 transition-colors cursor-pointer"
                             >
-                              {item.stock === 0 ? "Stok Habis" : "Beli / Pesan"}
+                              {item.stock === 0 ? "Habis" : "+ Keranjang"}
                             </button>
                           </div>
                         </div>
@@ -969,15 +960,15 @@ export default function App() {
           </div>
         ) : (
           /* ADMIN VIEW */
-          <div className="space-y-8">
+          <div className="space-y-6 sm:space-y-8">
             <form
               onSubmit={handleAdminSubmit}
-              className="bg-white p-6 rounded-3xl border border-stone-200/80 space-y-4"
+              className="bg-white p-4 sm:p-6 rounded-3xl border border-stone-200/80 space-y-4"
             >
-              <h2 className="text-lg font-extrabold text-stone-900">
+              <h2 className="text-base sm:text-lg font-extrabold text-stone-900">
                 {editingId ? "Edit Koleksi Baju Anak" : "Tambah Baju Anak Baru"}
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
                 <input
                   type="text"
                   placeholder="Nama Baju Anak"
@@ -1046,11 +1037,11 @@ export default function App() {
                   className="border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm bg-[#f7f6f2]"
                 />
               </div>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-2.5">
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-stone-900 text-white hover:bg-stone-800 disabled:opacity-50"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-stone-900 text-white hover:bg-stone-800 disabled:opacity-50"
                 >
                   {submitting
                     ? "Menyimpan..."
@@ -1065,7 +1056,7 @@ export default function App() {
                       setEditingId(null);
                       setFormData(INITIAL_FORM);
                     }}
-                    className="px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-stone-200 text-stone-700"
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-stone-200 text-stone-700"
                   >
                     Batal
                   </button>
@@ -1073,32 +1064,35 @@ export default function App() {
               </div>
             </form>
 
-            {/* Tabel Produk Admin */}
             <div className="bg-white rounded-3xl border border-stone-200/80 overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full text-left text-xs sm:text-sm whitespace-nowrap">
                 <thead className="bg-stone-100/80 border-b border-stone-200 text-stone-600">
                   <tr>
-                    <th className="p-4">Produk</th>
-                    <th className="p-4">Kategori</th>
-                    <th className="p-4">Ukuran</th>
-                    <th className="p-4">Harga</th>
-                    <th className="p-4">Stok</th>
-                    <th className="p-4 text-right">Aksi</th>
+                    <th className="p-3 sm:p-4">Produk</th>
+                    <th className="p-3 sm:p-4">Kategori</th>
+                    <th className="p-3 sm:p-4">Ukuran</th>
+                    <th className="p-3 sm:p-4">Harga</th>
+                    <th className="p-3 sm:p-4">Stok</th>
+                    <th className="p-3 sm:p-4 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
                   {products.map((item) => (
                     <tr key={item.id} className="hover:bg-stone-50/70">
-                      <td className="p-4 font-bold text-stone-900">{item.name}</td>
-                      <td className="p-4">{item.category}</td>
-                      <td className="p-4">
+                      <td className="p-3 sm:p-4 font-bold text-stone-900">
+                        {item.name}
+                      </td>
+                      <td className="p-3 sm:p-4">{item.category}</td>
+                      <td className="p-3 sm:p-4">
                         <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
                           {item.size}
                         </span>
                       </td>
-                      <td className="p-4 font-semibold">{formatRupiah(item.price)}</td>
-                      <td className="p-4">{item.stock}</td>
-                      <td className="p-4 text-right space-x-2">
+                      <td className="p-3 sm:p-4 font-semibold">
+                        {formatRupiah(item.price)}
+                      </td>
+                      <td className="p-3 sm:p-4">{item.stock}</td>
+                      <td className="p-3 sm:p-4 text-right space-x-2">
                         <button
                           onClick={() => handleEditClick(item)}
                           className="px-3 py-1 rounded-full bg-amber-100 text-amber-900 hover:bg-amber-200 text-xs font-bold"
@@ -1121,12 +1115,18 @@ export default function App() {
         )}
       </main>
 
-      {/* Modal Keranjang */}
       {isCartOpen && (
-        <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl">
+        <div
+          onClick={() => setIsCartOpen(false)}
+          className="fixed inset-0 bg-stone-900/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-xl"
+          >
+            <div className="w-10 h-1 bg-stone-200 rounded-full mx-auto sm:hidden" />
             <div className="flex justify-between items-center border-b border-stone-100 pb-3">
-              <h3 className="font-extrabold text-lg text-stone-900">
+              <h3 className="font-extrabold text-base sm:text-lg text-stone-900">
                 Keranjang Si Kecil
               </h3>
               <button
@@ -1142,17 +1142,17 @@ export default function App() {
               </p>
             ) : (
               <>
-                <div className="space-y-3 max-h-60 overflow-y-auto">
+                <div className="space-y-2.5 max-h-60 overflow-y-auto">
                   {cart.map((item) => (
                     <div
                       key={item.product.id}
-                      className="flex justify-between items-center text-sm bg-[#f7f6f2] p-3 rounded-2xl"
+                      className="flex justify-between items-center text-xs sm:text-sm bg-[#f7f6f2] p-3 rounded-2xl gap-2"
                     >
                       <div>
                         <p className="font-bold text-stone-900">
                           {item.product.name}
                         </p>
-                        <p className="text-xs text-stone-500">
+                        <p className="text-[11px] sm:text-xs text-stone-500">
                           {item.quantity} x {formatRupiah(item.product.price)} (Size{" "}
                           {item.product.size})
                         </p>
@@ -1163,14 +1163,14 @@ export default function App() {
                             prev.filter((c) => c.product.id !== item.product.id)
                           )
                         }
-                        className="text-xs font-bold text-rose-600 hover:underline"
+                        className="text-xs font-bold text-rose-600 hover:underline shrink-0"
                       >
                         Hapus
                       </button>
                     </div>
                   ))}
                 </div>
-                <div className="border-t border-stone-100 pt-3 flex justify-between font-extrabold text-stone-900">
+                <div className="border-t border-stone-100 pt-3 flex justify-between font-extrabold text-sm sm:text-base text-stone-900">
                   <span>Total Belanja</span>
                   <span>{formatRupiah(totalCartPrice)}</span>
                 </div>
@@ -1187,9 +1187,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Footer Health Check */}
-      <footer className="bg-white border-t border-stone-200/70 py-4 px-4 mt-12">
-        <div className="max-w-6xl mx-auto flex justify-between items-center text-xs text-stone-500">
+      <footer className="bg-white border-t border-stone-200/70 py-4 px-4 mt-8 sm:mt-12">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-[11px] sm:text-xs text-stone-500 text-center">
           <span>© 2026 KiddoWear • Koleksi Pakaian Anak</span>
           <div className="flex items-center gap-2 font-medium">
             <span
